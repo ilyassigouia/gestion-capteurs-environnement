@@ -1,0 +1,30 @@
+@startuml
+title IoT monitoring | Proposed components
+skinparam shadowing false
+skinparam componentStyle rectangle
+actor "Viewer / Administrator" as User
+actor "Registry operator" as Operator
+component "Identity provider\n(e.g. Keycloak)" as IdP
+
+package "IoT monitoring" {
+  component "sensor-simulator" as Simulator
+  component "monitoring-service\nMonitoring API" as API
+  component "eureka-server\nPrivate service registry" as Eureka
+  database "Monitoring database" as DB
+}
+
+User --> IdP : sign in
+User --> API : read data or manage sensors\nwith an access token
+Simulator --> IdP : obtain service token
+Simulator --> Eureka : discover monitoring-service
+Simulator --> API : submit reading\nwith service token
+API --> IdP : retrieve token verification keys
+API --> Eureka : register and renew lease
+Operator --> Eureka : inspect registry
+API --> DB : store sensors, assignments,\nreadings and audit events
+
+note bottom of Eureka
+  Authenticate registry clients and operators.
+  Keep the registry on a private network.
+end note
+@enduml

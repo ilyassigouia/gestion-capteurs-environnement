@@ -1,0 +1,35 @@
+@startuml
+title IoT monitoring | Actors and use cases
+left to right direction
+skinparam shadowing false
+actor Viewer
+actor Administrator as Admin
+actor "Sensor simulator" as Simulator
+actor "Registry operator" as Operator
+Viewer <|-- Admin
+
+rectangle "IoT monitoring" {
+  usecase "View sensors" as Sensors
+  usecase "View latest reading\nor history by time range" as Read
+  usecase "View active alerts" as Alerts
+  usecase "Create sensor" as Create
+  usecase "Assign sensor to simulator" as Assign
+  usecase "Change alert threshold" as Configure
+  usecase "Record administrative change" as Audit
+  usecase "Submit reading" as Submit
+  usecase "Verify sensor assignment" as Verify
+  usecase "Inspect service registry" as Inspect
+}
+
+Viewer --> Sensors
+Viewer --> Read
+Viewer --> Alerts
+Admin --> Create
+Admin --> Assign
+Admin --> Configure
+Assign ..> Audit : <<include>>
+Configure ..> Audit : <<include>>
+Simulator --> Submit
+Submit ..> Verify : <<include>>
+Operator --> Inspect
+@enduml

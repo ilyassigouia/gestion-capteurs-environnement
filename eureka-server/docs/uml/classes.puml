@@ -1,0 +1,48 @@
+@startuml
+title IoT monitoring | Monitoring-service domain model
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty members
+
+class Sensor {
+  id : SensorId
+  location : String
+  measurementType : String
+  unit : String
+  upperThreshold : Decimal [0..1]
+  latestReading() : Reading [0..1]
+  /alertActive : Boolean
+}
+class Reading {
+  id : ReadingId
+  value : Decimal
+  measuredAt : Instant
+  receivedAt : Instant
+}
+class SimulatorIdentity {
+  clientId : String
+}
+class AuditEvent {
+  id : EventId
+  occurredAt : Instant
+  changedBy : SubjectId
+  field : String
+  oldValue : String [0..1]
+  newValue : String [0..1]
+}
+
+SimulatorIdentity "0..1" -- "0..*" Sensor : assigned to
+Sensor "1" -- "0..*" Reading : measurements
+Sensor "1" -- "0..*" AuditEvent : administrative changes
+
+note top of SimulatorIdentity
+  Match the authenticated client ID to the
+  sensor's assignment before accepting a reading.
+end note
+note bottom of Sensor
+  Latest is determined by measurement time.
+  An alert is active when the latest value exceeds
+  the current threshold. A missing reading or
+  threshold means the alert is inactive.
+end note
+@enduml
